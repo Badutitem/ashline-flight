@@ -165,7 +165,7 @@ function buildStaticWorld(puffs) {
     }
   };
   island(VOLCANO.x, VOLCANO.z, 1250, 1150, hex(PALETTE.forest));
-  island(1010, -60, 720, 430, hex('#8a9a58'));
+  island(1010, -60, 720, 330, hex('#8a9a58'));
   // Stratovolcano: displaced cone, green apron low, basalt high, lava glow crater.
   const facets = 40, levels = 7;
   const conePt = (level, i) => {
@@ -208,7 +208,7 @@ function buildStaticWorld(puffs) {
   for (const puff of puffs) {
     const col = puff.heat > 0.45 ? hex('#dd7c42')
       : puff.side < 0.15 ? hex(PALETTE.plumeSun) : hex(PALETTE.plumeShadeSoft);
-    s.sphere(puff.x, puff.y, puff.z, puff.radius * 0.92, col, 0.82, Math.floor(puff.wobble * 997) + 3);
+    s.sphere(puff.x, puff.y, puff.z, puff.radius * 1.18, col, 0.82, Math.floor(puff.wobble * 997) + 3);
   }
   // Runway strip, threshold, centreline, hangar, radar tower.
   const f = forwardOf(RUNWAY.headingDeg), r = rightOf(RUNWAY.headingDeg);
@@ -340,7 +340,7 @@ export class WorldGL {
       : { x: state.x, y: state.y, z: state.z };
     const pitch = cameraMode === 'chase' ? state.pitchDeg - 5 : state.pitchDeg;
     const mvp = multiply(
-      perspective(56, gl.canvas.width / gl.canvas.height, 0.5, 9000),
+      perspective(66, gl.canvas.width / gl.canvas.height, 0.5, 9000),
       viewMatrix(cam, state.headingDeg, pitch, state.rollDeg));
     gl.useProgram(this.prog);
     gl.uniformMatrix4fv(this.uMVP, false, mvp);

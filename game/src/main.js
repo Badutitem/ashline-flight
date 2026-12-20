@@ -165,6 +165,8 @@ function stageShot(name) {
   screen = 'fly';
   if (name === 'cover') {
     screen = 'title';
+    state.x = -300; state.z = -190; state.y = 350;
+    state.pitchDeg = 6; state.rollDeg = -4;
     state.timeSec = 3.2;
     state.sample = 45;
     state.sampleByZone = { trace: 30, amber: 15, core: 0 };
