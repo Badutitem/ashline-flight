@@ -310,11 +310,51 @@ function drawPlume(ctx, state, cam, puffs) {
       g.addColorStop(0.6, PALETTE.plumeShade);
       g.addColorStop(1, 'rgba(24,28,42,0.96)');
     }
+    // Cauliflower cluster, never one perfect circle: five offset lobes
+    // with seeded radii so the column reads as torn ash, not balloons.
+    const lobeRnd = seededRandom(Math.floor(puff.wobble * 1000) + 17);
     ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-    ctx.fill();
+    for (let lobe = 0; lobe < 5; lobe++) {
+      const la = lobeRnd() * Math.PI * 2;
+      const ld = lobe === 0 ? 0 : r * (0.34 + lobeRnd() * 0.3);
+      const lr = r * (lobe === 0 ? 0.86 : 0.42 + lobeRnd() * 0.3);
+      ctx.beginPath();
+      ctx.ellipse(p.x + Math.cos(la) * ld, p.y + Math.sin(la) * ld * 0.72,
+        lr, lr * (0.72 + lobeRnd() * 0.3), la, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Dark ash streaks dragged down the shaded side.
+    ctx.strokeStyle = 'rgba(30,30,44,0.35)';
+    ctx.lineWidth = Math.max(1, r * 0.05);
+    for (let streak = 0; streak < 3; streak++) {
+      const sx = p.x + r * (0.1 + streak * 0.24);
+      ctx.beginPath();
+      ctx.moveTo(sx, p.y - r * 0.5);
+      ctx.quadraticCurveTo(sx + r * 0.16, p.y, sx + r * 0.05, p.y + r * 0.62);
+      ctx.stroke();
+    }
   }
+  drawAshFall(ctx, state);
+}
+
+// Ash rain: fine diagonal streaks drifting through the whole frame,
+// denser near the plume — the air itself is dirty here.
+function drawAshFall(ctx, state) {
+  const rnd = seededRandom(60606);
+  ctx.strokeStyle = 'rgba(240,226,205,0.4)';
+  ctx.lineWidth = 1.1;
+  for (let i = 0; i < 70; i++) {
+    const drift = (state.timeSec * 26 + rnd() * 1400) % 1400;
+    const x = (rnd() * VIEW.w + drift * 0.35) % VIEW.w;
+    const y = (rnd() * VIEW.h + drift) % VIEW.h;
+    const len = 5 + rnd() * 11;
+    ctx.globalAlpha = 0.05 + rnd() * 0.16;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - len * 0.4, y + len);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
 }
 
 function drawLightning(ctx, cam, state) {
