@@ -68,7 +68,10 @@ export function drawWorld(ctx, state, cam, plumePuffs) {
   poly(ctx, PENINSULA.map(([x, z]) => cam.project(x, 15, z)), '#c9a06b');
   for (const stack of SEA_STACKS) drawSeaStack(ctx, cam, stack);
   drawVolcano(ctx, state, cam);
+  drawLavaBombs(ctx, state, cam);
   drawPlume(ctx, state, cam, plumePuffs);
+  drawAshFrontCurtain(ctx, state, cam);
+  drawResearchBoat(ctx, state, cam);
   if (state.lightningFlash > 0.12 || state.forceLightning) drawLightning(ctx, cam, state);
   drawBase(ctx, state, cam);
   drawRings(ctx, state, cam);
@@ -204,6 +207,81 @@ function drawVolcano(ctx, state, cam) {
   ctx.beginPath();
   ctx.ellipse(apex.x, apex.y, craterR * 2.2, craterR * 0.9, 0, 0, Math.PI * 2);
   ctx.fill();
+}
+
+// Incandescent lava bombs arc out of the crater on ballistic trails —
+// the volcano is actively throwing rocks at the sampling corridor.
+function drawLavaBombs(ctx, state, cam) {
+  const rnd = seededRandom(31337);
+  for (let i = 0; i < 14; i++) {
+    const cycle = 3.4 + rnd() * 2.6;
+    const t = ((state.timeSec + rnd() * cycle) % cycle) / cycle;
+    const angle = -2.4 + rnd() * 1.9;
+    const range = 260 + rnd() * 420;
+    const x = VOLCANO.x + Math.cos(angle) * range * t;
+    const z = VOLCANO.z + Math.sin(angle) * range * t;
+    const y = VOLCANO.height + Math.sin(t * Math.PI) * (190 + rnd() * 160) - t * t * 320;
+    const p = cam.project(x, y, z);
+    if (!p) continue;
+    const r = clamp(15 * p.scale, 1.6, 9);
+    const glow = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, r * 3.2);
+    glow.addColorStop(0, 'rgba(255,229,153,0.95)');
+    glow.addColorStop(0.4, 'rgba(255,90,31,0.75)');
+    glow.addColorStop(1, 'rgba(255,90,31,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(p.x, p.y, r * 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,150,80,0.55)';
+    ctx.lineWidth = Math.max(1, r * 0.45);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo(p.x - Math.cos(angle) * r * 4.5, p.y + r * 2.6);
+    ctx.stroke();
+  }
+}
+
+// The ash front: a dark indigo curtain crawling across the bay toward base.
+function drawAshFrontCurtain(ctx, state, cam) {
+  const closeness = clamp(1 - state.ashFrontKm / 4.4, 0, 1);
+  if (closeness < 0.25) return;
+  const baseX = 1500 - closeness * 700;
+  const pts = [];
+  for (let i = 0; i <= 8; i++) {
+    const z = -700 + i * 260;
+    const wob = Math.sin(state.timeSec * 0.7 + i * 1.7) * 60;
+    pts.push(cam.project(baseX + wob, 620 - (i % 3) * 90, z));
+  }
+  const ground = [];
+  for (let i = 8; i >= 0; i--) ground.push(cam.project(baseX, 0, -700 + i * 260));
+  const all = [...pts, ...ground].filter(Boolean);
+  if (all.length < 4) return;
+  ctx.beginPath();
+  ctx.moveTo(all[0].x, all[0].y);
+  for (const p of all.slice(1)) ctx.lineTo(p.x, p.y);
+  ctx.closePath();
+  const g = ctx.createLinearGradient(0, 120, 0, 560);
+  g.addColorStop(0, `rgba(43,51,71,${0.10 + closeness * 0.16})`);
+  g.addColorStop(1, `rgba(70,58,54,${0.16 + closeness * 0.2})`);
+  ctx.fillStyle = g;
+  ctx.fill();
+}
+
+// Research boat holding station off the peninsula, wake trailing behind.
+function drawResearchBoat(ctx, state, cam) {
+  const bx = 760 + Math.sin(state.timeSec * 0.05) * 60;
+  const bz = -520;
+  const hull = [cam.project(bx - 42, 4, bz), cam.project(bx + 52, 4, bz),
+    cam.project(bx + 34, 16, bz), cam.project(bx - 30, 16, bz)];
+  poly(ctx, hull, '#e8ecef');
+  const cabin = [cam.project(bx - 12, 16, bz), cam.project(bx + 16, 16, bz),
+    cam.project(bx + 16, 34, bz), cam.project(bx - 12, 34, bz)];
+  poly(ctx, cabin, PALETTE.planeOrange);
+  const stern = cam.project(bx - 48, 2, bz);
+  const wakeEnd = cam.project(bx - 230, 1, bz - 26);
+  if (stern && wakeEnd) {
+    ctx.strokeStyle = 'rgba(244,251,250,0.65)';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(stern.x, stern.y); ctx.lineTo(wakeEnd.x, wakeEnd.y); ctx.stroke();
+  }
 }
 
 function drawPlume(ctx, state, cam, puffs) {

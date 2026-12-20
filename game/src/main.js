@@ -182,6 +182,7 @@ function stageShot(name) {
     state.ringsHit = 3;
     state.rings.forEach((ring, i) => { ring.done = i < 3; });
     state.score = 6920;
+    state.ashFrontKm = 1.8;
     state.timeSec = 96;
     state.message = 'STATIC WARN — PURGE READY (F)';
     state.messageTimer = 3;
@@ -206,6 +207,7 @@ function stageShot(name) {
     state.ringsHit = 5;
     state.rings.forEach((ring) => { ring.done = true; });
     state.score = 9840;
+    state.ashFrontKm = 0.7;
     state.timeSec = 214;
     state.message = 'FINAL — GEAR DOWN, PAPI TWO WHITE TWO RED';
     state.messageTimer = 3;
@@ -230,6 +232,7 @@ function stageShot(name) {
     state.rings.forEach((ring) => { ring.done = true; });
     state.nearStrikes = 4;
     state.score = 15260;
+    state.ashFrontKm = 0.4;
     state.timeSec = 342;
     state.touchdown = { sinkMs: 1.8, centerlineM: 3, speedKts: 102, deadStick: false };
     state.phase = 'debrief';

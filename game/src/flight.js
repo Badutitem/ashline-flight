@@ -43,6 +43,8 @@ export function newSortieState(sortieIndex) {
     crashReason: '',
     shake: 0,
     glassAsh: 0,
+    ashFrontKm: 4.4 - sortieIndex * 0.55, // ash front closing on the base
+    frontWarned: false,
   };
 }
 
@@ -60,6 +62,12 @@ const ZONE_ASH = { clean: -2.6, trace: 1.5, amber: 4.2, core: 8.5 };
 export function stepFlight(state, input, dt, events) {
   if (state.phase !== 'fly') return;
   state.timeSec += dt;
+  state.ashFrontKm = Math.max(0, state.ashFrontKm - dt * 0.016);
+  if (!state.frontWarned && state.ashFrontKm < 1.1) {
+    state.frontWarned = true;
+    say(state, 'ASH FRONT 1 KM FROM BASE — land before it swallows the strip');
+    events.push('front-warn');
+  }
   state.messageTimer = Math.max(0, state.messageTimer - dt);
   state.purgeCooldown = Math.max(0, state.purgeCooldown - dt);
   state.lightningFlash = Math.max(0, state.lightningFlash - dt * 2.4);
@@ -170,7 +178,7 @@ export function stepFlight(state, input, dt, events) {
     state.lightningFlash = 1;
     state.nearStrikes += 1;
     state.score += 120;
-    say(state, 'EMP TELEMETRY +120 — that one was close');
+    say(state, 'STATIC HARVEST +120 — lightning telemetry banked');
     events.push('lightning');
   }
 
@@ -189,7 +197,9 @@ export function stepFlight(state, input, dt, events) {
         speedKts: state.speedKts, deadStick: state.engineDead,
       };
       state.phase = 'debrief';
-      state.score += Math.round(600 + state.engineHealth * 4 + Math.max(0, state.sample - 100) * 18);
+      const frontBonus = state.ashFrontKm > 0 ? Math.round(state.ashFrontKm * 220) : -400;
+      state.score += Math.round(600 + state.engineHealth * 4
+        + Math.max(0, state.sample - 100) * 18 + frontBonus);
       events.push('landed');
     } else {
       state.phase = 'crashed';

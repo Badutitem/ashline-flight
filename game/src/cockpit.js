@@ -384,6 +384,8 @@ export function drawHud(ctx, state, cameraMode, options = {}) {
   ctx.fillText(zoneLabel, 26, 92);
   ctx.fillStyle = '#ffffff';
   ctx.fillText(`ASH ${Math.round(state.ashLoad)}%   ENG ${Math.round(state.engineHealth)}%   SAMPLE ${Math.floor(state.sample)}%`, 26, 118);
+  ctx.fillStyle = state.ashFrontKm < 1.1 ? '#ff8a5c' : '#ffd9a8';
+  ctx.fillText(`ASH FRONT ${state.ashFrontKm.toFixed(1)} KM FROM BASE`, 26, 144);
   }
   ctx.textAlign = 'right';
   ctx.fillText(`SCORE ${Math.round(state.score)}`, W - 26, 40);
@@ -538,6 +540,8 @@ export function drawDebrief(ctx, state) {
     ['Near lightning strikes', String(state.nearStrikes)],
     ['Touchdown sink / centreline',
       `${state.touchdown.sinkMs.toFixed(1)} m/s · ${state.touchdown.centerlineM.toFixed(0)} m`],
+    ['Ash front at touchdown', state.ashFrontKm > 0
+      ? `${state.ashFrontKm.toFixed(1)} km out — beat it home` : 'over the strip — late arrival'],
     ['Score', String(Math.round(state.score))],
   ];
   ctx.font = '600 19px system-ui, sans-serif';
