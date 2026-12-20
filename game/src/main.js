@@ -7,13 +7,18 @@ import { newSortieState, stepFlight, purgeAsh } from './flight.js';
 import { Camera, drawWorld, VIEW } from './render.js';
 import { drawCockpit, drawHud, drawTitle, drawDebrief, drawCrashed, drawPaused } from './cockpit.js';
 import { AshlineAudio } from './audio.js';
+import { WorldGL } from './webgl.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
+const glCanvas = document.getElementById('gl');
+let worldGL = null;
+try { worldGL = new WorldGL(glCanvas); } catch { worldGL = null; }
 const audio = new AshlineAudio();
 
 let state = newSortieState(0);
 let plumePuffs = buildPlumePuffs(state.sortie.plumeScale);
+if (worldGL) worldGL.setPuffs(plumePuffs);
 let screen = 'title'; // title | fly | paused
 let cameraMode = 'cockpit';
 let lastTimestamp = performance.now();
@@ -23,8 +28,10 @@ const mouseYoke = { active: false, pitch: 0, roll: 0 };
 
 function fitCanvas() {
   const scale = Math.min(window.innerWidth / VIEW.w, window.innerHeight / VIEW.h);
-  canvas.style.width = `${Math.floor(VIEW.w * scale)}px`;
-  canvas.style.height = `${Math.floor(VIEW.h * scale)}px`;
+  for (const c of [canvas, glCanvas]) {
+    c.style.width = `${Math.floor(VIEW.w * scale)}px`;
+    c.style.height = `${Math.floor(VIEW.h * scale)}px`;
+  }
 }
 window.addEventListener('resize', fitCanvas);
 fitCanvas();
@@ -32,6 +39,7 @@ fitCanvas();
 function startSortie(index) {
   state = newSortieState(index);
   plumePuffs = buildPlumePuffs(state.sortie.plumeScale);
+  if (worldGL) worldGL.setPuffs(plumePuffs);
   cameraMode = 'cockpit';
   screen = 'fly';
 }
@@ -134,7 +142,9 @@ function frame(now) {
     audio.update(state);
   }
   const cam = new Camera(state, cameraMode);
-  drawWorld(ctx, state, cam, plumePuffs);
+  ctx.clearRect(0, 0, VIEW.w, VIEW.h);
+  if (worldGL) worldGL.draw(state, cameraMode);
+  else drawWorld(ctx, state, cam, plumePuffs);
   if (cameraMode === 'cockpit') drawCockpit(ctx, state);
   if (screen === 'title') {
     drawHud(ctx, state, cameraMode, { title: true });
