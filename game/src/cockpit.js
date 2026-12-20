@@ -494,21 +494,21 @@ export function drawTitle(ctx, state) {
   ctx.shadowBlur = 8;
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ffffff';
-  ctx.font = '900 54px system-ui, sans-serif';
-  ctx.fillText('ASHLINE', 132, 138);
+  ctx.font = '900 40px system-ui, sans-serif';
+  ctx.fillText('ASHLINE', 132, 112);
   ctx.font = '700 17px system-ui, sans-serif';
   ctx.fillStyle = '#ffd9a8';
-  ctx.fillText('VOLCANIC ASH RESEARCH · R-07 TEPHRA', 135, 166);
+  ctx.fillText('VOLCANIC ASH RESEARCH · R-07 TEPHRA', 135, 136);
   ctx.font = '600 15px system-ui, sans-serif';
   ctx.fillStyle = '#eaf6fb';
-  ctx.fillText('Sample the plume. Mind the turbine. Bring the advisory home.', 135, 192);
+  ctx.fillText('Sample the plume. Mind the turbine. Bring the advisory home.', 135, 158);
   ctx.fillStyle = PALETTE.planeOrange;
-  roundRect(ctx, 135, 210, 168, 42, 21);
+  roundRect(ctx, 135, 172, 150, 38, 19);
   ctx.fill();
   ctx.fillStyle = '#ffffff';
   ctx.font = '800 18px system-ui, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('▶  FLY', 219, 238);
+  ctx.fillText('▶  FLY', 210, 197);
   ctx.textAlign = 'left';
   ctx.font = '600 13.5px system-ui, sans-serif';
   ctx.fillStyle = 'rgba(234,246,251,0.92)';
@@ -517,7 +517,7 @@ export function drawTitle(ctx, state) {
     'F purge ash · G gear · B brake · C camera · R restart · M mute',
     'Greed pays 4x in the red core — and melts engines.',
   ];
-  lines.forEach((line, i) => ctx.fillText(line, 135, 282 + i * 21));
+  lines.forEach((line, i) => ctx.fillText(line, 135, 238 + i * 19));
   ctx.restore();
 }
 
