@@ -323,6 +323,14 @@ function drawPlume(ctx, state, cam, puffs) {
         lr, lr * (0.72 + lobeRnd() * 0.3), la, 0, Math.PI * 2);
       ctx.fill();
     }
+    // Golden rim light on the sun side of each cluster.
+    if (lit || puff.heat > 0.45) {
+      ctx.strokeStyle = 'rgba(255,209,128,0.75)';
+      ctx.lineWidth = Math.max(1.2, r * 0.045);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r * 0.92, Math.PI * 0.85, Math.PI * 1.75);
+      ctx.stroke();
+    }
     // Dark ash streaks dragged down the shaded side.
     ctx.strokeStyle = 'rgba(30,30,44,0.35)';
     ctx.lineWidth = Math.max(1, r * 0.05);
@@ -335,6 +343,31 @@ function drawPlume(ctx, state, cam, puffs) {
     }
   }
   drawAshFall(ctx, state);
+  drawThermalRibbons(ctx, state, cam);
+}
+
+// Thermal ribbons: golden updraft bands streaming up the plume flank,
+// the visible lift a pilot can ride or get shoved by.
+function drawThermalRibbons(ctx, state, cam) {
+  for (let band = 0; band < 3; band++) {
+    ctx.beginPath();
+    let started = false;
+    for (let t = 0; t <= 1.001; t += 0.05) {
+      const y = 900 + t * 1150;
+      const sway = Math.sin(t * 9 - state.timeSec * 2.2 + band * 2.1) * 55;
+      const p = cam.project(VOLCANO.x + 430 + band * 150 + sway + t * 260, y,
+        VOLCANO.z - 240 + band * 90);
+      if (!p) continue;
+      if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y);
+    }
+    ctx.strokeStyle = `rgba(255,209,128,${0.34 - band * 0.08})`;
+    ctx.lineWidth = 7 - band * 1.6;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,248,231,0.5)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+  }
 }
 
 // Ash rain: fine diagonal streaks drifting through the whole frame,
@@ -419,6 +452,26 @@ function drawBase(ctx, state, cam) {
   for (let i = 0; i < 4; i++) {
     const p = corner(-hl + 90, -hw - 14 - i * 7, RUNWAY.elevation + 2);
     if (p) dot(ctx, p.x, p.y, clamp(6 * p.scale, 2, 6), i < 2 ? '#ffffff' : '#ff4a2b');
+  }
+  // Prismatic beacon pillars: warm light columns over both thresholds so
+  // the strip reads through ash haze from far out.
+  for (const along of [-hl, hl]) {
+    const foot = corner(along, 0, RUNWAY.elevation);
+    const top = corner(along, 0, RUNWAY.elevation + 340);
+    if (foot && top) {
+      const beam = ctx.createLinearGradient(foot.x, foot.y, top.x, top.y);
+      beam.addColorStop(0, 'rgba(255,209,128,0.5)');
+      beam.addColorStop(1, 'rgba(255,209,128,0)');
+      ctx.fillStyle = beam;
+      const w = clamp(26 * foot.scale, 3, 22);
+      ctx.beginPath();
+      ctx.moveTo(foot.x - w, foot.y);
+      ctx.lineTo(foot.x + w, foot.y);
+      ctx.lineTo(top.x + w * 0.3, top.y);
+      ctx.lineTo(top.x - w * 0.3, top.y);
+      ctx.closePath();
+      ctx.fill();
+    }
   }
   drawHangar(ctx, cam, corner);
   drawRadarDome(ctx, state, cam, corner);

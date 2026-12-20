@@ -341,14 +341,26 @@ function drawStatusLamps(ctx, state) {
 }
 
 function drawGlassAsh(ctx, state) {
-  const rndSeed = 31;
-  ctx.fillStyle = `rgba(96,84,74,${state.glassAsh * 0.5})`;
-  for (let i = 0; i < 26; i++) {
-    const x = ((i * 197 + rndSeed) % W);
-    const y = (i * 89) % 190 + (i % 2 ? 470 : 0);
-    ctx.beginPath();
-    ctx.ellipse(x, y, 26 + (i % 5) * 13, 12 + (i % 3) * 7, i, 0, Math.PI * 2);
-    ctx.fill();
+  // Silica deposit: amber glass crust creeping in from the canopy corners
+  // as melted ash coats the glass — the threat reads without any text.
+  const creep = state.glassAsh;
+  const corners = [[0, 0, 1, 1], [W, 0, -1, 1], [0, 560, 1, -1], [W, 560, -1, -1]];
+  for (const [cx, cy, sx, sy] of corners) {
+    for (let i = 0; i < 22; i++) {
+      const t = i / 22;
+      if (t > creep + 0.15) break;
+      const x = cx + sx * (t * 330 + Math.sin(i * 7.3) * 26);
+      const y = cy + sy * (t * 210 + Math.cos(i * 5.1) * 20);
+      const r = 34 - t * 18;
+      const g = ctx.createRadialGradient(x, y, 1, x, y, r);
+      g.addColorStop(0, `rgba(255,196,61,${0.34 * creep + 0.1})`);
+      g.addColorStop(0.6, `rgba(217,107,67,${0.3 * creep + 0.08})`);
+      g.addColorStop(1, 'rgba(217,107,67,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(x, y, r, r * 0.62, i, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 }
 
